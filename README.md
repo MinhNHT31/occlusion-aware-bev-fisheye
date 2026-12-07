@@ -3,6 +3,8 @@
 **Ngo Van Tuan Anh, Nguyen Huu Thai Minh, Nguyen Tuan Hao, Vo Nguyen Hung Anh, Phan Duy Hung**
 FPT University, Hanoi, Vietnam
 
+Published at **HAIS 2026** (21st International Conference on Hybrid Artificial Intelligent Systems, Marbella, Spain).
+
 [Paper (PDF)](https://drive.google.com/file/d/1oFRJ3A-4IVuma4l9BS2mOSdE_3JYBh-E/view?usp=drivesdk) · [Demo video](https://youtu.be/mtobtOk-yd0)
 
 This repository contains the **occlusion-aware label generation pipeline** from the paper. It regenerates the
@@ -222,11 +224,14 @@ Demo video: <https://youtu.be/mtobtOk-yd0>
 If you use this code or the generated labels, please cite:
 
 ```bibtex
-@misc{anh2025occlusionaware,
-  title  = {Occlusion-Aware Bird's-Eye-View Semantic Segmentation for Surround-View Fisheye Cameras},
-  author = {Ngo Van Tuan Anh and Nguyen Huu Thai Minh and Nguyen Tuan Hao and Vo Nguyen Hung Anh and Phan Duy Hung},
-  year   = {2025},
-  note   = {FPT University}
+@inproceedings{anh2026occlusionaware,
+  title     = {Occlusion-Aware Bird's-Eye-View Semantic Segmentation for Surround-View Fisheye Cameras},
+  author    = {Ngo Van Tuan Anh and Nguyen Huu Thai Minh and Nguyen Tuan Hao and Vo Nguyen Hung Anh and Phan Duy Hung},
+  booktitle = {Hybrid Artificial Intelligent Systems: 21st International Conference, HAIS 2026, Marbella, Spain, June 18--19, 2026, Proceedings},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  address   = {Cham},
+  year      = {2026}
 }
 ```
 

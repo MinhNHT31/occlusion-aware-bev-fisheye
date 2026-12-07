@@ -26,7 +26,7 @@ keywords:
   - occlusion reasoning
   - FB-SSEM
 preferred-citation:
-  type: article
+  type: conference-paper
   title: "Occlusion-Aware Bird's-Eye-View Semantic Segmentation for Surround-View Fisheye Cameras"
   authors:
     - family-names: Ngo
@@ -40,8 +40,16 @@ preferred-citation:
     - family-names: Phan
       given-names: Duy Hung
       orcid: "https://orcid.org/0000-0002-6033-6484"
-  institution:
-    name: FPT University
-  year: 2025
+  conference:
+    name: "21st International Conference on Hybrid Artificial Intelligent Systems (HAIS 2026)"
+    city: Marbella
+    country: ES
+    date-start: "2026-06-18"
+    date-end: "2026-06-19"
+  collection-title: "Hybrid Artificial Intelligent Systems. HAIS 2026"
+  collection-type: proceedings
+  publisher:
+    name: Springer
+  year: 2026
   url: "https://drive.google.com/file/d/1oFRJ3A-4IVuma4l9BS2mOSdE_3JYBh-E/view?usp=drivesdk"
 license: MIT
