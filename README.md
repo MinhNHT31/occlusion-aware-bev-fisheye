@@ -7,6 +7,12 @@ Published at **HAIS 2026** (21st International Conference on Hybrid Artificial I
 
 [Paper (PDF)](https://drive.google.com/file/d/1oFRJ3A-4IVuma4l9BS2mOSdE_3JYBh-E/view?usp=drivesdk) · [Demo video](https://youtu.be/mtobtOk-yd0)
 
+![Occlusion-aware labels on FB-SSEM: four fisheye cameras (top) and the original label, our label and the removed ghost objects in red (bottom)](assets/showcase.gif)
+
+*Top: the four fisheye cameras; objects a camera sees are filled, objects hidden from it are outlined in red.
+Bottom: the original FB-SSEM label, our occlusion-aware label, and the ghost objects it removes (red).
+FB-SSEM `images12/train`, frames 12235–12353.*
+
 This repository contains the **occlusion-aware label generation pipeline** from the paper. It regenerates the
 bird's-eye-view (BEV) ground truth of the [FB-SSEM](https://github.com/volvo-cars/FB-SSEM-dataset) dataset so that
 objects no surround-view fisheye camera can actually see are removed from the labels.
@@ -56,6 +62,8 @@ src/
     visibility_video.py   # the same over a whole split, as mp4
     project_mei.py        # all cuboids projected into the four cameras, one frame
     make_video.py         # the same over a whole split, as mp4
+    showcase.py           # cameras + original / ours / removed BEV, as mp4 and GIF
+assets/showcase.gif       # the animation at the top of this README
 tests/test_core.py        # unit + end-to-end tests (no dataset needed)
 masks/
   forward_looking_camera_model/masks/{front,left,right,rear}.npy   # image-space camera / ego-car masks
@@ -162,6 +170,10 @@ python src/validation/visibility_video.py --dataset-root FB-SSEM/images0/train -
 # All lifted cuboids projected into the four cameras, without visibility reasoning
 python src/validation/project_mei.py --dataset-root FB-SSEM/images0/train --id 164 --save renders/164_proj.png
 python src/validation/make_video.py --dataset-root FB-SSEM/images0/train --output videos/projection.mp4
+
+# Showcase: four cameras + original / occlusion-aware / removed BEV (needs ffmpeg); this made assets/showcase.gif
+python src/validation/showcase.py --dataset-root FB-SSEM/images12/train --start 12235 --num-frames 60 --step 2 \
+  --output-mp4 videos/showcase.mp4 --output-gif assets/showcase.gif --gif-width 800 --gif-fps 5
 ```
 
 In the visibility grid, each camera panel fills and labels the objects **that camera** sees (visible ratio at
