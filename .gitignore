@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Dataset and outputs
+FB-SSEM/
+data/images*/
+outputs/
+videos/
+*.mp4
+*.log
+masks/unity_data/reference_points_cam.npy  # regenerate with masks/computeNormalizedReferencePoints.py

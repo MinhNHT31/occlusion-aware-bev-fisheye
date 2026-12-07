@@ -1,0 +1,47 @@
+cff-version: 1.2.0
+message: "If you use this code or the generated labels, please cite the paper below."
+title: "Occlusion-Aware Bird's-Eye-View Semantic Segmentation for Surround-View Fisheye Cameras"
+type: software
+authors:
+  - family-names: Ngo
+    given-names: Van Tuan Anh
+    affiliation: FPT University
+  - family-names: Nguyen
+    given-names: Huu Thai Minh
+    affiliation: FPT University
+  - family-names: Nguyen
+    given-names: Tuan Hao
+    affiliation: FPT University
+  - family-names: Vo
+    given-names: Nguyen Hung Anh
+    affiliation: FPT University
+  - family-names: Phan
+    given-names: Duy Hung
+    affiliation: FPT University
+    orcid: "https://orcid.org/0000-0002-6033-6484"
+keywords:
+  - bird's-eye view
+  - semantic segmentation
+  - fisheye cameras
+  - occlusion reasoning
+  - FB-SSEM
+preferred-citation:
+  type: article
+  title: "Occlusion-Aware Bird's-Eye-View Semantic Segmentation for Surround-View Fisheye Cameras"
+  authors:
+    - family-names: Ngo
+      given-names: Van Tuan Anh
+    - family-names: Nguyen
+      given-names: Huu Thai Minh
+    - family-names: Nguyen
+      given-names: Tuan Hao
+    - family-names: Vo
+      given-names: Nguyen Hung Anh
+    - family-names: Phan
+      given-names: Duy Hung
+      orcid: "https://orcid.org/0000-0002-6033-6484"
+  institution:
+    name: FPT University
+  year: 2025
+  url: "https://drive.google.com/file/d/1oFRJ3A-4IVuma4l9BS2mOSdE_3JYBh-E/view?usp=drivesdk"
+license: MIT
