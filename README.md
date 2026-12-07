@@ -69,8 +69,8 @@ data/                     # FB-SSEM calibration files, dataset licence, download
 Tested with Python 3.8 on Linux.
 
 ```bash
-git clone <this-repo-url>
-cd <repo>
+git clone https://github.com/MinhNHT31/occlusion-aware-bev-fisheye.git
+cd occlusion-aware-bev-fisheye
 python -m venv .venv && source .venv/bin/activate   # or a conda env
 pip install -r requirements.txt
 pip install -r requirements-optional.txt   # optional: 3D viewer
