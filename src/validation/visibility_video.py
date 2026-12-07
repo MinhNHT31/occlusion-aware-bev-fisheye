@@ -7,7 +7,7 @@ from pathlib import Path
 import cv2
 from tqdm import tqdm
 
-from common import VideoSink, add_frame_args, add_pipeline_args, list_frame_ids, load_calibration, load_frame
+from common import VideoSink, add_frame_args, add_pipeline_args, list_frame_ids, load_calibration, load_frame, positive_int
 from visibility_debug import add_render_args, render_visibility
 
 
@@ -17,7 +17,7 @@ def main() -> None:
     add_render_args(ap)
     ap.add_argument("--output", type=Path, default=Path("videos/visibility.mp4"))
     ap.add_argument("--fps", type=int, default=5)
-    ap.add_argument("--max-frames", type=int, help="Stop after this many frames")
+    ap.add_argument("--max-frames", type=positive_int, help="Stop after this many frames")
     ap.add_argument("--show", action="store_true", help="Live preview (Esc or q stops early)")
     add_pipeline_args(ap, visibility=True)
     args = ap.parse_args()

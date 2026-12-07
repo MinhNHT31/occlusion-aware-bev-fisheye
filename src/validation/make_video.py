@@ -6,7 +6,7 @@ from pathlib import Path
 
 from tqdm import tqdm
 
-from common import VideoSink, add_frame_args, add_pipeline_args, list_frame_ids, load_calibration, load_frame
+from common import VideoSink, add_frame_args, add_pipeline_args, list_frame_ids, load_calibration, load_frame, positive_int
 from project_mei import render_projection
 
 
@@ -16,7 +16,7 @@ def main() -> None:
     ap.add_argument("--output", type=Path, default=Path("videos/projection.mp4"))
     ap.add_argument("--fps", type=int, default=10)
     ap.add_argument("--panel-size", type=int, nargs=2, default=(640, 480), metavar=("W", "H"))
-    ap.add_argument("--max-frames", type=int, help="Stop after this many frames")
+    ap.add_argument("--max-frames", type=positive_int, help="Stop after this many frames")
     add_pipeline_args(ap, visibility=False)
     args = ap.parse_args()
 

@@ -169,8 +169,8 @@ The masks drawn are the exact image-space masks `utils/visibility.py` used for i
 
 ### Regenerating the BEV field-of-view masks
 
-`masks/unity_data/bev_mask.npy` is committed. To regenerate it (needs `opencv-contrib-python` for
-`cv2.omnidir`):
+`masks/unity_data/bev_mask.npy` is committed. To regenerate it, first install the dependencies with
+`pip install -r requirements-masks.txt`:
 
 ```bash
 python masks/computeNormalizedReferencePoints.py                          # writes masks/unity_data/bev_mask.npy

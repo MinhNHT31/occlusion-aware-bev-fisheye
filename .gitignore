@@ -18,5 +18,5 @@ outputs/
 videos/
 *.mp4
 *.log
-# Large F2BEV-side file; regenerate with masks/computeNormalizedReferencePoints.py
+# Large F2BEV-side file; regenerate with python masks/computeNormalizedReferencePoints.py --with-reference-points
 masks/unity_data/reference_points_cam.npy

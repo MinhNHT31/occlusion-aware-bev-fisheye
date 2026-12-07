@@ -22,20 +22,26 @@ from utils.annotation import (
     segment_objects,
 )
 from utils.camera import load_camera_bev_height, load_extrinsics, load_intrinsics
-from utils.visibility import (
-    assign_ego_id_once,
-    build_world_objects,
-    compute_visible_bev_and_flags,
+from utils.constants import (
+    BEV_OFFSET,
+    BEV_RESOLUTION,
+    BEV_SHAPE,
+    CAM_NAME_MAP,
+    CUBOID_YSHIFT,
+    DEFAULT_BEV_CAMERA_HEIGHT,
+    EDGE_SEGMENTS,
+    EGO_ID,
+    MIN_AREA,
+    VISIBLE_RATIO_THRESH,
 )
+from utils.visibility import compute_visible_bev_and_flags
 
-CAM_NAME_MAP: Dict[str, str] = {
-    "front": "Main Camera-front",
-    "left": "Main Camera-left",
-    "right": "Main Camera-right",
-    "rear": "Main Camera-rear",
-}
-EGO_ID = 100
-DEFAULT_BEV_CAM_HEIGHT = 10.0
+
+def positive_int(value: str) -> int:
+    n = int(value)
+    if n < 1:
+        raise argparse.ArgumentTypeError(f"must be >= 1, got {value}")
+    return n
 
 
 def add_frame_args(ap: argparse.ArgumentParser, *, single_frame: bool) -> None:
@@ -48,14 +54,14 @@ def add_frame_args(ap: argparse.ArgumentParser, *, single_frame: bool) -> None:
 
 def add_pipeline_args(ap: argparse.ArgumentParser, *, visibility: bool) -> None:
     g = ap.add_argument_group("pipeline parameters (defaults match src/main.py)")
-    g.add_argument("--resolution", type=float, default=100 / (6 * 400))
-    g.add_argument("--min-area", type=int, default=50)
-    g.add_argument("--offset", type=float, default=33.0)
-    g.add_argument("--yshift", type=float, default=-0.377)
-    g.add_argument("--segments", type=int, default=200,
+    g.add_argument("--resolution", type=float, default=BEV_RESOLUTION)
+    g.add_argument("--min-area", type=int, default=MIN_AREA)
+    g.add_argument("--offset", type=float, default=BEV_OFFSET)
+    g.add_argument("--yshift", type=float, default=CUBOID_YSHIFT)
+    g.add_argument("--segments", type=int, default=EDGE_SEGMENTS,
                    help="Points sampled per cuboid edge when projecting into a camera")
     if visibility:
-        g.add_argument("--visible-ratio-thresh", type=float, default=0.33,
+        g.add_argument("--visible-ratio-thresh", type=float, default=VISIBLE_RATIO_THRESH,
                        help="tau: minimum visible fraction of an object's projected mask")
 
 
@@ -92,6 +98,15 @@ def list_frame_ids(split_dir: Path) -> List[str]:
         return sorted(stems)
 
 
+def load_bev_camera_height(cfg_path: Path) -> float:
+    if not cfg_path.exists():
+        return DEFAULT_BEV_CAMERA_HEIGHT
+    try:
+        return load_camera_bev_height(str(cfg_path))
+    except ValueError:
+        return DEFAULT_BEV_CAMERA_HEIGHT
+
+
 def load_frame(split_dir: Path, fid: str, args: argparse.Namespace) -> Frame:
     split_dir = Path(split_dir)
     bev_path = split_dir / "seg" / "bev" / f"{fid}.png"
@@ -105,16 +120,19 @@ def load_frame(split_dir: Path, fid: str, args: argparse.Namespace) -> Frame:
     obj_masks = segment_objects(bev_rgb, min_area=int(args.min_area))
     cuboids: List[dict] = []
     if obj_masks and depth_raw is not None:
-        cfg_path = split_dir / "cameraconfig" / f"{fid}.txt"
-        bev_cam_h = load_camera_bev_height(str(cfg_path)) if cfg_path.exists() else DEFAULT_BEV_CAM_HEIGHT
-        height_map = compute_height_map(load_depth(str(depth_path)), bev_cam_h)
-        cuboids = build_cuboids_from_2d_boxes(
-            boxes_2d=get_2d_bounding_boxes(obj_masks),
-            height_map=height_map,
-            resolution=float(args.resolution),
-            offset=float(args.offset),
-            yshift=float(args.yshift),
-        )
+        bev_cam_h = load_bev_camera_height(split_dir / "cameraconfig" / f"{fid}.txt")
+        try:
+            depth = load_depth(str(depth_path))
+        except FileNotFoundError:
+            depth = None
+        if depth is not None:
+            cuboids = build_cuboids_from_2d_boxes(
+                boxes_2d=get_2d_bounding_boxes(obj_masks),
+                height_map=compute_height_map(depth, bev_cam_h),
+                resolution=float(args.resolution),
+                offset=float(args.offset),
+                yshift=float(args.yshift),
+            )
 
     cam_images = {}
     for view in CAM_NAME_MAP:
@@ -133,12 +151,6 @@ class VisibilityResult:
     object_ids: List[int]
 
 
-def engine_object_ids(frame: Frame) -> List[int]:
-    objs = build_world_objects(frame.obj_masks, frame.cuboids)
-    assign_ego_id_once(objs, EGO_ID)
-    return [o.object_id for o in objs]
-
-
 def run_visibility(frame: Frame, calib: Calibration, args: argparse.Namespace) -> VisibilityResult:
     if not frame.cuboids:
         return VisibilityResult(frame.bev_rgb, {}, {}, {}, [])
@@ -154,10 +166,12 @@ def run_visibility(frame: Frame, calib: Calibration, args: argparse.Namespace) -
         cam_name_map=CAM_NAME_MAP,
         visible_ratio_thresh=float(args.visible_ratio_thresh),
         segments=int(args.segments),
+        resolution=float(args.resolution),
+        offset=float(args.offset),
         return_masks=True,
     )
-    return VisibilityResult(bev_visible, visible_by_cam, visible_any, masks_by_cam,
-                            engine_object_ids(frame))
+    object_ids = [int(c.get("object_id", -1)) for c in frame.cuboids]
+    return VisibilityResult(bev_visible, visible_by_cam, visible_any, masks_by_cam, object_ids)
 
 
 def rotate_180(img: np.ndarray, view: str) -> np.ndarray:
@@ -171,7 +185,7 @@ def cuboid_color_bgr(cuboid: dict) -> Tuple[int, int, int]:
     return int(b * 255), int(g * 255), int(r * 255)
 
 
-def depth_to_bgr(depth_raw: Optional[np.ndarray], shape=(600, 600)) -> np.ndarray:
+def depth_to_bgr(depth_raw: Optional[np.ndarray], shape=BEV_SHAPE) -> np.ndarray:
     if depth_raw is None:
         return np.zeros((*shape, 3), np.uint8)
     d = cv2.normalize(depth_raw, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
@@ -193,7 +207,8 @@ def grid_2x3(panels: List[Tuple[str, Optional[np.ndarray]]], size: Tuple[int, in
 def show_or_save(img_bgr: np.ndarray, save: Optional[Path], window: str) -> None:
     if save is not None:
         save.parent.mkdir(parents=True, exist_ok=True)
-        cv2.imwrite(str(save), img_bgr)
+        if not cv2.imwrite(str(save), img_bgr):
+            raise IOError(f"Cannot write {save}")
         print(f"Saved {save}")
     else:
         cv2.imshow(window, img_bgr)
@@ -211,6 +226,8 @@ class VideoSink:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             h, w = frame_bgr.shape[:2]
             self.writer = cv2.VideoWriter(str(self.path), cv2.VideoWriter_fourcc(*"mp4v"), self.fps, (w, h))
+            if not self.writer.isOpened():
+                raise RuntimeError(f"Cannot open video writer for {self.path}")
         self.writer.write(frame_bgr)
 
     def close(self) -> None:
