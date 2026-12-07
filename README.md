@@ -48,13 +48,17 @@ src/
     camera.py             # intrinsics / extrinsics loaders
     bbox2d.py, bbox3d.py  # oriented 2D boxes, cuboid corners, curved cuboid drawing
     viz3d.py              # optional Open3D viewer for the lifted cuboids
+  validation/
+    common.py             # shared frame loading and drawing for the tools below
+    visibility_debug.py   # per-camera visibility for one frame (visible filled, occluded in red)
+    visibility_video.py   # the same over a whole split, as mp4
+    project_mei.py        # all cuboids projected into the four cameras, one frame
+    make_video.py         # the same over a whole split, as mp4
 tests/test_core.py        # unit + end-to-end tests (no dataset needed)
-  validation/             # visualization / debugging scripts
-  annotation/3d_bbox.py
-tools/render_new.py       # render one frame with visible / occluded overlays
 masks/
   forward_looking_camera_model/masks/{front,left,right,rear}.npy   # image-space camera / ego-car masks
   unity_data/bev_mask.npy                                          # BEV FOV masks (from F2BEV)
+  computeNormalizedReferencePoints.py                              # regenerates unity_data/bev_mask.npy
 data/                     # FB-SSEM calibration files, dataset licence, download script
 ```
 
@@ -140,31 +144,40 @@ dataset, including `--skip-existing` and the missing-depth fallback.
 
 ## Visualization
 
-Render one frame through the pipeline as a 2×3 grid (Left / Front / Right / Depth / Rear / BEV) with visible
-and occluded objects drawn on each camera:
+The tools in `src/validation/` take a **split folder** as `--dataset-root` (for example `FB-SSEM/images0/train`)
+and read the calibration files from the FB-SSEM root two levels up. Their pipeline flags (`--min-area`,
+`--offset`, `--yshift`, `--resolution`, `--segments`, `--visible-ratio-thresh`) have the same defaults as
+`src/main.py`, so they show exactly what the label generator does. Single-frame tools open a window unless
+you pass `--save`; video tools write an mp4 (`--max-frames N` renders only the first N frames).
 
 ```bash
-python tools/render_new.py \
-  --dataset-root /path/to/FB-SSEM --images-dir images0 --split train \
-  --frame-id 164 --output-dir renders --visible-ratio-thresh 0.33
+# Per-camera visibility for one frame, written to a PNG (works without a display)
+python src/validation/visibility_debug.py --dataset-root FB-SSEM/images0/train --id 164 --save renders/164_vis.png
+
+# The same grid for every frame of a split
+python src/validation/visibility_video.py --dataset-root FB-SSEM/images0/train --output videos/visibility.mp4
+
+# All lifted cuboids projected into the four cameras, without visibility reasoning
+python src/validation/project_mei.py --dataset-root FB-SSEM/images0/train --id 164 --save renders/164_proj.png
+python src/validation/make_video.py --dataset-root FB-SSEM/images0/train --output videos/projection.mp4
 ```
 
-Scripts in `src/validation/` take a **split folder** as `--dataset-root` (for example `FB-SSEM/images0/train`).
-`visibility_debug.py` and `project_mei.py` open interactive windows, so they need a display; `tools/render_new.py` works headless:
+In the visibility grid, each camera panel fills and labels the objects **that camera** sees (visible ratio at
+least τ) in their class colour, and outlines objects that are inside its field of view but occluded in red.
+The masks drawn are the exact image-space masks `utils/visibility.py` used for its decision. The ego car
+(id 100) is not drawn. The bottom row shows the original BEV, the rear camera and the occlusion-aware BEV.
+
+### Regenerating the BEV field-of-view masks
+
+`masks/unity_data/bev_mask.npy` is committed. To regenerate it (needs `opencv-contrib-python` for
+`cv2.omnidir`):
 
 ```bash
-# Per-camera visibility debug view for one frame
-python src/validation/visibility_debug.py --dataset-root FB-SSEM/images0/train --id 164 --visible-ratio-thresh 0.33
-
-# Visibility debug video over a split (written to videos/)
-python src/validation/visibility_video.py --dataset-root FB-SSEM/images0/train --output visibility_debug.mp4 --visible-ratio-thresh 0.33
-
-# Cuboid projection viewer for one frame (matplotlib)
-python src/validation/project_mei.py --dataset-root FB-SSEM/images0/train --id 164
-
-# Cuboid projection video over a split (written to videos/)
-python src/validation/make_video.py --dataset-root FB-SSEM/images0/train --output seg_video.mp4 --fps 10
+python masks/computeNormalizedReferencePoints.py                          # writes masks/unity_data/bev_mask.npy
+python masks/computeNormalizedReferencePoints.py --with-reference-points  # also the 66 MB F2BEV reference points
 ```
+
+The output is byte-identical to the committed file.
 
 ## Results
 
