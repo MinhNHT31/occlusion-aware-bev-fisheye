@@ -67,10 +67,12 @@ git clone <this-repo-url>
 cd <repo>
 python -m venv .venv && source .venv/bin/activate   # or a conda env
 pip install -r requirements.txt
+pip install -r requirements-optional.txt   # optional: 3D viewer
 ```
 
-Open3D is only imported by the optional 3D viewer (`python src/utils/viz3d.py --dataset-root FB-SSEM/images0/train --id 164 --vis`);
-label generation does not need it or a display. On headless machines the viewer needs `PYOPENGL_PLATFORM=osmesa` or Xvfb.
+`requirements.txt` is enough for label generation and for the visualization tools in `src/validation/`.
+`requirements-optional.txt` adds Open3D for the optional 3D viewer (`python src/utils/viz3d.py --dataset-root FB-SSEM/images0/train --id 164 --vis`); label generation does not need it or a display. On headless machines the viewer needs `PYOPENGL_PLATFORM=osmesa` or Xvfb.
+Regenerating the masks with `masks/computeNormalizedReferencePoints.py` needs `requirements-masks.txt` in a separate environment, because `opencv-contrib-python` conflicts with `opencv-python`.
 
 ## Dataset
 
