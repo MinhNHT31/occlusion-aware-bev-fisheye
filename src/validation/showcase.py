@@ -56,7 +56,7 @@ def put_centered(canvas: np.ndarray, text: str, center_x: int, y: int, scale: fl
 def render_camera_row(canvas: np.ndarray, frame, vis: VisibilityResult) -> None:
     for i, (view, title) in enumerate(CAM_ORDER):
         img = frame.cam_images.get(view)
-        overlay = None if img is None else draw_camera_overlay(img, view, frame, vis, ALPHA)
+        overlay = None if img is None else draw_camera_overlay(img, view, frame, vis, ALPHA, show_labels=False)
         panel = labeled_panel(overlay, title, CAM_PANEL)
         x = i * CAM_PANEL[0]
         canvas[0:CAM_PANEL[1], x:x + CAM_PANEL[0]] = panel

@@ -35,7 +35,7 @@ def _draw_label(img: np.ndarray, text: str, center: Tuple[int, int]) -> None:
 
 
 def draw_camera_overlay(img_bgr: np.ndarray, view: str, frame: Frame, vis: VisibilityResult,
-                        alpha: float) -> np.ndarray:
+                        alpha: float, show_labels: bool = True) -> np.ndarray:
     work = rotate_180(img_bgr, view).copy()
     masks = vis.masks_by_cam.get(view, {})
     seen = vis.visible_by_cam.get(view, {})
@@ -50,8 +50,9 @@ def draw_camera_overlay(img_bgr: np.ndarray, view: str, frame: Frame, vis: Visib
             color = cuboid_color_bgr(cuboid)
             work[mask] = (work[mask] * (1 - alpha) + np.array(color) * alpha).astype(np.uint8)
             cv2.drawContours(work, contours, -1, color, 2)
-            ys, xs = np.nonzero(mask)
-            labels.append((f"{oid}", (int(xs.mean()), int(ys.mean()))))
+            if show_labels:
+                ys, xs = np.nonzero(mask)
+                labels.append((f"{oid}", (int(xs.mean()), int(ys.mean()))))
         else:
             cv2.drawContours(work, contours, -1, OCCLUDED_BGR, 2)
 
