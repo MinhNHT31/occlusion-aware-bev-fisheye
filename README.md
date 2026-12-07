@@ -41,11 +41,14 @@ is the single source of truth for visibility. `src/main.py` only prepares inputs
 src/
   main.py                 # batch label generation over the whole dataset
   utils/
+    constants.py          # every default (BEV grid, tau, segments, ego id, camera names, mask paths)
     annotation.py         # BEV seg + depth -> instances -> 2D boxes -> 3D cuboids
     visibility.py         # FOV gate, fisheye masks, occlusion accumulation, aggregation
     projects.py           # MEI fisheye projection (cam2image)
     camera.py             # intrinsics / extrinsics loaders
-    bbox2d.py, bbox3d.py
+    bbox2d.py, bbox3d.py  # oriented 2D boxes, cuboid corners, curved cuboid drawing
+    viz3d.py              # optional Open3D viewer for the lifted cuboids
+tests/test_core.py        # unit + end-to-end tests (no dataset needed)
   validation/             # visualization / debugging scripts
   annotation/3d_bbox.py
 tools/render_new.py       # render one frame with visible / occluded overlays
@@ -66,7 +69,8 @@ python -m venv .venv && source .venv/bin/activate   # or a conda env
 pip install -r requirements.txt
 ```
 
-Headless machines: if Open3D or a GUI backend fails, set `PYOPENGL_PLATFORM=osmesa` or run under Xvfb.
+Open3D is only imported by the optional 3D viewer (`python src/utils/viz3d.py --dataset-root FB-SSEM/images0/train --id 164 --vis`);
+label generation does not need it or a display. On headless machines the viewer needs `PYOPENGL_PLATFORM=osmesa` or Xvfb.
 
 ## Dataset
 
@@ -104,6 +108,10 @@ This processes every `seg/bev/<id>.png` in every `imagesX/{train,val,test}` fold
 `seg/bev_visible/<id>.png` next to it (same colour encoding as the original BEV label). Use `--skip-existing` to
 resume an interrupted run.
 
+At the end the script prints how many frames ended in each status. Frames whose depth map is missing, whose
+visibility step failed, or that lack a camera image are listed by name and make the script exit with code 1. The
+first two keep the original label unchanged so the output folder is always complete.
+
 > **Note:** the default `--visible-ratio-thresh 0.33` matches the paper's τ.
 
 | Flag | Default | Meaning |
@@ -112,11 +120,21 @@ resume an interrupted run.
 | `--num-workers` | 10 | parallel worker processes |
 | `--skip-existing` | off | skip frames that already have `seg/bev_visible/<id>.png` |
 | `--visible-ratio-thresh` | 0.33 | τ, minimum visible-area ratio (paper value) |
-| `--min-pixels` | 20 | minimum projected mask size, in pixels |
 | `--resolution` | 100/2400 | BEV metres per pixel |
 | `--min-area` | 50 | minimum BEV instance area, in pixels |
 | `--offset` | 33.0 | BEV grid offset used when lifting to 3D |
 | `--yshift` | -0.377 | vertical shift applied to cuboids |
+
+## Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The tests need no dataset. They cover the geometry helpers, the occlusion decision on synthetic pinhole scenes
+(an object hidden behind a larger one is removed, one beside it is kept, the ego vehicle is always kept), the
+segmentation-to-cuboid chain, the shipped calibration files, and a full `src/main.py` run on a generated two-frame
+dataset, including `--skip-existing` and the missing-depth fallback.
 
 ## Visualization
 
